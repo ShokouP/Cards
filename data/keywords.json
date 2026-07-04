@@ -1,0 +1,17 @@
+[
+  {
+    "id": "block",
+    "nameKey": "keyword.block.name",
+    "descriptionKey": "keyword.block.desc"
+  },
+  {
+    "id": "exhaust",
+    "nameKey": "keyword.exhaust.name",
+    "descriptionKey": "keyword.exhaust.desc"
+  },
+  {
+    "id": "ethereal",
+    "nameKey": "keyword.ethereal.name",
+    "descriptionKey": "keyword.ethereal.desc"
+  }
+]

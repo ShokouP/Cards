@@ -1,0 +1,15 @@
+[
+  {
+    "id": "standard_1v1",
+    "nameKey": "mode.standard",
+    "maxPlayers": 2,
+    "phaseOrder": [
+      "BattleStart", "DrawPhase", "MainPhase", "BattlePhase", "EndPhase"
+    ],
+    "rules": {
+      "maxHandSize": "10",
+      "cardsPerTurn": "5",
+      "turnTimeLimitSec": "0"
+    }
+  }
+]

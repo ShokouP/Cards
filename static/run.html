@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CardForge Run — Roguelike 冒险</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="run-app">
+  <header>
+    <h1>CardForge Run</h1>
+    <span class="subtitle">Roguelike 卡牌冒险</span>
+    <div id="run-nav">
+      <a href="index.html" style="color:var(--fg-dim);font-size:0.82rem;">管理后台</a>
+      <a href="battle.html" style="color:var(--fg-dim);font-size:0.82rem;margin-left:12px;">对战</a>
+    </div>
+  </header>
+
+  <!-- Character Selection -->
+  <div id="run-select-screen">
+    <h2>选择你的角色，开始冒险</h2>
+    <div id="run-char-select"></div>
+    <button id="btn-run-start" class="primary" disabled>选择一个角色开始冒险</button>
+  </div>
+
+  <!-- Main Run Screen -->
+  <div id="run-screen" class="hidden">
+    <!-- HUD -->
+    <div id="run-hud">
+      <div class="hud-item"><span class="hud-label">角色</span><span id="hud-name">—</span></div>
+      <div class="hud-item"><span class="hud-label">HP</span>
+        <div class="hp-bar hud-hp-bar"><div class="hp-fill" id="hud-hp-bar"></div></div>
+        <span id="hud-hp-text">—</span>
+      </div>
+      <div class="hud-item"><span class="hud-label">金币</span><span id="hud-gold">💰 0</span></div>
+      <div class="hud-item"><span class="hud-label">层数</span><span id="hud-floor">第 1 层</span></div>
+      <div class="hud-item" id="hud-relics"></div>
+    </div>
+
+    <!-- Map -->
+    <div id="map-container">
+      <h3 id="map-title">第 1 层</h3>
+      <div id="map-grid"></div>
+    </div>
+
+    <!-- Node panel (dynamically shown) -->
+    <div id="node-panel" class="hidden"></div>
+
+    <!-- Battle area (embedded) -->
+    <div id="run-battle" class="hidden"></div>
+
+    <!-- Result overlay -->
+    <div id="run-result-overlay" class="hidden">
+      <div class="result-box">
+        <h2 id="run-result-text"></h2>
+        <p id="run-result-detail"></p>
+        <div id="run-result-stats"></div>
+        <button id="btn-run-restart" class="primary">再来一局</button>
+        <button id="btn-run-menu" style="margin-left:8px;">返回主菜单</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="battle.js"></script>
+<script src="run.js"></script>
+</body>
+</html>

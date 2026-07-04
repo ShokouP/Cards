@@ -1,0 +1,27 @@
+[
+  {
+    "id": "ironclad",
+    "nameKey": "char.ironclad",
+    "maxHp": 80,
+    "startingDeck": [
+      "strike", "strike", "strike", "strike", "strike",
+      "defend", "defend", "defend", "defend",
+      "bash"
+    ],
+    "innateBuffIds": []
+  },
+  {
+    "id": "mage",
+    "nameKey": "char.mage",
+    "maxHp": 60,
+    "maxMana": 4,
+    "startingMana": 4,
+    "manaGrowthPerTurn": 1,
+    "startingDeck": [
+      "strike", "strike", "strike",
+      "defend", "defend", "defend",
+      "fireball", "draw_power"
+    ],
+    "innateBuffIds": []
+  }
+]

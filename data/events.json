@@ -1,0 +1,52 @@
+[
+  {
+    "id": "mysterious_merchant",
+    "nameKey": "神秘商人",
+    "text": "一个戴着兜帽的陌生人从阴影中走出，手中捧着一个发光的盒子。\n\n「想要看看我的珍藏吗？只需要一点小小的代价...」",
+    "choices": [
+      { "text": "用 50 金币换一张随机稀有卡片", "cost": { "gold": 50 }, "reward": { "randomCardRarity": "Rare" } },
+      { "text": "用 20 金币换一瓶药水（回复 15 HP）", "cost": { "gold": 20 }, "reward": { "heal": 15 } },
+      { "text": "无视他继续赶路", "cost": {}, "reward": {} }
+    ]
+  },
+  {
+    "id": "ancient_altar",
+    "nameKey": "远古祭坛",
+    "text": "你发现了一座布满灰尘的祭坛，上面刻着古老的符文。\n\n祭坛中央有一个凹槽，似乎需要献上一些生命力...",
+    "choices": [
+      { "text": "献祭 15 点生命，获得一张稀有牌", "cost": { "hp": 15 }, "reward": { "randomCardRarity": "Rare" } },
+      { "text": "献祭 8 点生命，获得一个随机遗物", "cost": { "hp": 8 }, "reward": { "randomRelic": true } },
+      { "text": "不要触碰危险的遗物", "cost": {}, "reward": {} }
+    ]
+  },
+  {
+    "id": "training_dummy",
+    "nameKey": "训练假人",
+    "text": "路边立着一个磨损的训练假人，旁边放着一把钝剑。\n\n看起来有人在这里练习了很久。你想试试吗？",
+    "choices": [
+      { "text": "认真训练（升级牌组中一张随机牌）", "cost": {}, "reward": { "upgradeRandomCard": true } },
+      { "text": "翻找周围掉落物（获得 30 金币）", "cost": {}, "reward": { "gold": 30 } },
+      { "text": "继续赶路", "cost": {}, "reward": {} }
+    ]
+  },
+  {
+    "id": "cursed_fountain",
+    "nameKey": "诅咒之泉",
+    "text": "泉水清澈见底，散发出淡淡的蓝光。但泉边的石碑上刻着警告：\n\n「饮水者将获得力量，也将承受诅咒。」",
+    "choices": [
+      { "text": "喝下泉水（随机获得一个遗物，但失去 10 最大 HP）", "cost": { "maxHp": 10 }, "reward": { "randomRelic": true } },
+      { "text": "用瓶装一些泉水（回复 20 HP）", "cost": {}, "reward": { "heal": 20 } },
+      { "text": "谨慎地离开", "cost": {}, "reward": {} }
+    ]
+  },
+  {
+    "id": "gambling_elf",
+    "nameKey": "赌徒精灵",
+    "text": "一只翠绿色的精灵坐在路中间，手里转着三张背面朝上的卡牌。\n\n「来玩个游戏吧！猜猜哪张是稀有牌？猜对了就是你的！」",
+    "choices": [
+      { "text": "赌一把！（50% 概率获得稀有牌，失败失去 10 金币）", "cost": { "gold": 10 }, "reward": { "randomCardRarity": "Rare", "chance": 0.5 } },
+      { "text": "安全起见，花 30 金币直接买一张普通牌", "cost": { "gold": 30 }, "reward": { "randomCardRarity": "Common" } },
+      { "text": "不参与赌博", "cost": {}, "reward": {} }
+    ]
+  }
+]

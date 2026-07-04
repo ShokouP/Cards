@@ -1,0 +1,90 @@
+[
+  {
+    "id": "slime",
+    "nameKey": "黏液怪",
+    "maxHp": 30,
+    "maxMana": 2,
+    "handSize": 3,
+    "startingDeck": ["strike", "strike", "defend"],
+    "intents": [
+      { "pattern": "attack", "cards": ["strike"], "text": "🗡 攻击 6 点伤害" },
+      { "pattern": "defend", "cards": ["defend", "strike"], "text": "🛡 防御 + 攻击" }
+    ],
+    "tier": "normal",
+    "goldReward": 15
+  },
+  {
+    "id": "fire_imp",
+    "nameKey": "火焰小鬼",
+    "maxHp": 25,
+    "maxMana": 2,
+    "handSize": 3,
+    "startingDeck": ["strike", "fireball", "defend"],
+    "intents": [
+      { "pattern": "attack", "cards": ["strike"], "text": "🗡 攻击 6 点伤害" },
+      { "pattern": "magic", "cards": ["fireball"], "text": "🔥 火球术 8 伤害" }
+    ],
+    "tier": "normal",
+    "goldReward": 18
+  },
+  {
+    "id": "goblin_warrior",
+    "nameKey": "哥布林战士",
+    "maxHp": 40,
+    "maxMana": 3,
+    "handSize": 3,
+    "startingDeck": ["strike", "strike", "defend", "bash"],
+    "intents": [
+      { "pattern": "attack", "cards": ["strike", "strike"], "text": "🗡🗡 双连击 12 伤害" },
+      { "pattern": "heavy", "cards": ["bash"], "text": "💢 猛击 8 伤害 + 易伤" },
+      { "pattern": "defend", "cards": ["defend", "strike"], "text": "🛡 防御 + 攻击" }
+    ],
+    "tier": "elite",
+    "goldReward": 30
+  },
+  {
+    "id": "dark_mage",
+    "nameKey": "暗黑法师",
+    "maxHp": 35,
+    "maxMana": 4,
+    "handSize": 3,
+    "startingDeck": ["strike", "fireball", "defend", "poison_strike"],
+    "intents": [
+      { "pattern": "poison", "cards": ["poison_strike"], "text": "☠ 施毒 4 层中毒" },
+      { "pattern": "magic", "cards": ["fireball"], "text": "🔥 火球术 8 伤害" },
+      { "pattern": "defend", "cards": ["defend", "defend"], "text": "🛡🛡 双倍防御" }
+    ],
+    "tier": "elite",
+    "goldReward": 35
+  },
+  {
+    "id": "dragon_boss",
+    "nameKey": "远古巨龙",
+    "maxHp": 80,
+    "maxMana": 4,
+    "handSize": 4,
+    "startingDeck": ["strike", "bash", "fireball", "defend", "shield_bash"],
+    "intents": [
+      { "pattern": "breath", "cards": ["fireball", "fireball"], "text": "🐉 龙息 16 范围伤害" },
+      { "pattern": "crush", "cards": ["bash", "strike"], "text": "💥 碾压 8+6 伤害 + 易伤" },
+      { "pattern": "guard", "cards": ["defend", "shield_bash"], "text": "🛡 防御姿态 + 盾击" }
+    ],
+    "tier": "boss",
+    "goldReward": 50
+  },
+  {
+    "id": "necromancer_boss",
+    "nameKey": "亡灵法师",
+    "maxHp": 70,
+    "maxMana": 5,
+    "handSize": 4,
+    "startingDeck": ["strike", "poison_strike", "fireball", "defend", "healing_light"],
+    "intents": [
+      { "pattern": "drain", "cards": ["poison_strike", "healing_light"], "text": "💀 吸取生命 + 中毒" },
+      { "pattern": "dark", "cards": ["fireball", "fireball"], "text": "🔥🔥 双火球 16 伤害" },
+      { "pattern": "shield", "cards": ["defend", "defend", "strike"], "text": "🛡 防御 + 反击" }
+    ],
+    "tier": "boss",
+    "goldReward": 55
+  }
+]

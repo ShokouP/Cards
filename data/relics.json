@@ -1,0 +1,66 @@
+[
+  {
+    "id": "blood_vial",
+    "nameKey": "血瓶",
+    "descriptionKey": "每场战斗开始时回复 6 点生命",
+    "tier": "common",
+    "price": 50,
+    "hooks": { "onBattleStart": "heal:6" }
+  },
+  {
+    "id": "stone_amulet",
+    "nameKey": "石制护符",
+    "descriptionKey": "每场战斗开始时获得 4 点护甲",
+    "tier": "common",
+    "price": 55,
+    "hooks": { "onBattleStart": "block:4" }
+  },
+  {
+    "id": "rage_pendant",
+    "nameKey": "狂怒吊坠",
+    "descriptionKey": "每场战斗开始时获得 1 点力量",
+    "tier": "uncommon",
+    "price": 80,
+    "hooks": { "onBattleStart": "buff:strength:1" }
+  },
+  {
+    "id": "mana_crystal",
+    "nameKey": "法力水晶",
+    "descriptionKey": "每回合额外获得 1 点法力",
+    "tier": "uncommon",
+    "price": 90,
+    "hooks": { "onTurnStart": "mana:1" }
+  },
+  {
+    "id": "thorn_mail",
+    "nameKey": "荆棘甲",
+    "descriptionKey": "受到攻击时反弹 3 点伤害",
+    "tier": "uncommon",
+    "price": 85,
+    "hooks": { "onDamageReceived": "thorns:3" }
+  },
+  {
+    "id": "phoenix_feather",
+    "nameKey": "凤凰羽毛",
+    "descriptionKey": "死亡时回复 30% HP（每局一次）",
+    "tier": "rare",
+    "price": 130,
+    "hooks": { "onDeath": "revive:30" }
+  },
+  {
+    "id": "war_drum",
+    "nameKey": "战鼓",
+    "descriptionKey": "所有攻击牌伤害 +2",
+    "tier": "rare",
+    "price": 140,
+    "hooks": { "onDamageDealt": "bonus:2" }
+  },
+  {
+    "id": "healing_totem",
+    "nameKey": "治疗图腾",
+    "descriptionKey": "回合结束时回复 2 点生命",
+    "tier": "rare",
+    "price": 120,
+    "hooks": { "onTurnEnd": "heal:2" }
+  }
+]

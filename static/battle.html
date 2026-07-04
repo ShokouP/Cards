@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CardForge 对战</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="battle-app">
+  <header>
+    <h1>CardForge 对战</h1>
+    <span class="subtitle">回合制卡牌对战</span>
+    <a href="index.html" style="color:var(--fg-dim);font-size:0.82rem;">返回管理</a>
+  </header>
+
+  <!-- Character selection -->
+  <div id="select-screen">
+    <h2>选择你的角色</h2>
+    <div id="char-select">
+      <div class="char-card" data-id="ironclad">
+        <div class="char-avatar">⚔️</div>
+        <div class="char-name">Ironclad</div>
+        <div class="char-hp">HP 80</div>
+        <div class="char-deck">9 张卡牌</div>
+      </div>
+      <div class="char-card" data-id="mage">
+        <div class="char-avatar">🔮</div>
+        <div class="char-name">Mage</div>
+        <div class="char-hp">HP 60</div>
+        <div class="char-deck">8 张卡牌</div>
+      </div>
+    </div>
+    <button id="btn-start" class="primary" disabled>选择一个角色开始对战</button>
+  </div>
+
+  <!-- Battle screen -->
+  <div id="battle-screen" class="hidden">
+    <!-- Enemy (AI) -->
+    <div class="battle-hero enemy">
+      <div class="hero-info">
+        <span class="hero-name" id="enemy-name">Mage</span>
+        <span class="hero-hp" id="enemy-hp">HP 60/60</span>
+        <div class="hp-bar"><div class="hp-fill" id="enemy-hp-bar"></div></div>
+      </div>
+      <div class="hero-stats">
+        <span class="stat" id="enemy-block">🛡 0</span>
+        <span class="stat" id="enemy-mana">⚡ 3/3</span>
+        <span class="stat" id="enemy-buffs"></span>
+      </div>
+      <div class="deck-counts">
+        <span>抽牌堆: <b id="enemy-draw-count">0</b></span>
+        <span>弃牌堆: <b id="enemy-discard-count">0</b></span>
+        <span>手牌: <b id="enemy-hand-count">0</b></span>
+      </div>
+    </div>
+
+    <!-- Battle log -->
+    <div id="battle-log">
+      <div id="log-entries"></div>
+    </div>
+
+    <!-- Player -->
+    <div class="battle-hero player-hero">
+      <div class="hero-info">
+        <span class="hero-name" id="player-name">Ironclad</span>
+        <span class="hero-hp" id="player-hp">HP 80/80</span>
+        <div class="hp-bar"><div class="hp-fill" id="player-hp-bar"></div></div>
+      </div>
+      <div class="hero-stats">
+        <span class="stat" id="player-block">🛡 0</span>
+        <span class="stat" id="player-mana">⚡ 3/3</span>
+        <span class="stat" id="player-buffs"></span>
+      </div>
+    </div>
+
+    <!-- Player hand -->
+    <div id="player-hand"></div>
+
+    <!-- Player deck info -->
+    <div class="deck-counts">
+      <span>抽牌堆: <b id="player-draw-count">0</b></span>
+      <span>弃牌堆: <b id="player-discard-count">0</b></span>
+    </div>
+
+    <!-- End turn -->
+    <div id="battle-actions">
+      <button id="btn-end-turn" class="primary">结束回合</button>
+      <button id="btn-forfeit" class="danger">认输</button>
+    </div>
+  </div>
+
+  <!-- Result overlay -->
+  <div id="result-overlay" class="hidden">
+    <div class="result-box">
+      <h2 id="result-text"></h2>
+      <p id="result-detail"></p>
+      <button id="btn-restart" class="primary">再来一局</button>
+    </div>
+  </div>
+</div>
+
+<script src="battle.js"></script>
+</body>
+</html>

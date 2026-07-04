@@ -1,0 +1,38 @@
+[
+  {
+    "id": "deal_damage",
+    "executorType": "DealDamageExecutor",
+    "displayNameKey": "effect.deal_damage"
+  },
+  {
+    "id": "heal",
+    "executorType": "HealExecutor",
+    "displayNameKey": "effect.heal"
+  },
+  {
+    "id": "apply_buff",
+    "executorType": "ApplyBuffExecutor",
+    "displayNameKey": "effect.apply_buff",
+    "defaultParams": { "duration": "1" }
+  },
+  {
+    "id": "remove_buff",
+    "executorType": "RemoveBuffExecutor"
+  },
+  {
+    "id": "gain_block",
+    "executorType": "GainBlockExecutor"
+  },
+  {
+    "id": "draw_cards",
+    "executorType": "DrawCardsExecutor"
+  },
+  {
+    "id": "gain_mana",
+    "executorType": "GainManaExecutor"
+  },
+  {
+    "id": "deal_aoe_damage",
+    "executorType": "DealDamageExecutor"
+  }
+]

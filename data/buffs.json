@@ -1,0 +1,69 @@
+[
+  {
+    "id": "vulnerable",
+    "handlerType": "VulnerableBuffHandler",
+    "nameKey": "buff.vulnerable.name",
+    "descriptionKey": "buff.vulnerable.desc",
+    "stackPolicy": "Additive",
+    "isDebuff": true,
+    "params": { "damageMultiplier": "1.5" }
+  },
+  {
+    "id": "strength",
+    "handlerType": "StrengthBuffHandler",
+    "nameKey": "buff.strength.name",
+    "descriptionKey": "buff.strength.desc",
+    "stackPolicy": "Additive",
+    "params": {}
+  },
+  {
+    "id": "poison",
+    "handlerType": "PoisonBuffHandler",
+    "nameKey": "buff.poison.name",
+    "descriptionKey": "buff.poison.desc",
+    "stackPolicy": "Additive",
+    "isDebuff": true,
+    "params": {}
+  },
+  {
+    "id": "thorns",
+    "handlerType": "ThornsBuffHandler",
+    "nameKey": "buff.thorns.name",
+    "descriptionKey": "buff.thorns.desc",
+    "stackPolicy": "Additive",
+    "params": { "damageAmount": "3" }
+  },
+  {
+    "id": "burning",
+    "handlerType": "BurningBuffHandler",
+    "nameKey": "buff.burning.name",
+    "descriptionKey": "buff.burning.desc",
+    "stackPolicy": "Additive",
+    "isDebuff": true,
+    "params": {}
+  },
+  {
+    "id": "ritual",
+    "handlerType": "RitualBuffHandler",
+    "nameKey": "buff.ritual.name",
+    "descriptionKey": "buff.ritual.desc",
+    "stackPolicy": "Additive",
+    "params": {}
+  },
+  {
+    "id": "regeneration",
+    "handlerType": "RegenerationBuffHandler",
+    "nameKey": "buff.regeneration.name",
+    "descriptionKey": "buff.regeneration.desc",
+    "stackPolicy": "Additive",
+    "params": {}
+  },
+  {
+    "id": "metallicize",
+    "handlerType": "MetallicizeBuffHandler",
+    "nameKey": "buff.metallicize.name",
+    "descriptionKey": "buff.metallicize.desc",
+    "stackPolicy": "Additive",
+    "params": {}
+  }
+]

@@ -1,0 +1,7 @@
+__pycache__/
+data/.backups/
+data/players/*.json
+data/matches/*.json
+!.gitkeep
+.playwright-mcp/
+*.png

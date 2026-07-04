@@ -1,0 +1,158 @@
+[
+  {
+    "id": "strike",
+    "nameKey": "card.strike.name",
+    "descriptionKey": "card.strike.desc",
+    "type": "Attack",
+    "rarity": "Basic",
+    "cost": 1,
+    "targetType": "SingleEnemy",
+    "effects": [
+      {
+        "effectId": "deal_damage",
+        "value": 6,
+        "parameters": {}
+      }
+    ],
+    "keywordIds": [],
+    "customData": {}
+  },
+  {
+    "id": "defend",
+    "nameKey": "card.defend.name",
+    "descriptionKey": "card.defend.desc",
+    "type": "Skill",
+    "rarity": "Basic",
+    "cost": 1,
+    "targetType": "Self",
+    "effects": [
+      {
+        "effectId": "gain_block",
+        "value": 5
+      }
+    ]
+  },
+  {
+    "id": "bash",
+    "nameKey": "card.bash.name",
+    "descriptionKey": "card.bash.desc",
+    "type": "Attack",
+    "rarity": "Basic",
+    "cost": 2,
+    "targetType": "SingleEnemy",
+    "effects": [
+      {
+        "effectId": "deal_damage",
+        "value": 8
+      },
+      {
+        "effectId": "apply_buff",
+        "value": 2,
+        "parameters": {
+          "buffId_ref": "vulnerable",
+          "duration": "2"
+        }
+      }
+    ]
+  },
+  {
+    "id": "fireball",
+    "nameKey": "card.fireball.name",
+    "descriptionKey": "card.fireball.desc",
+    "type": "Attack",
+    "rarity": "Uncommon",
+    "element": "Fire",
+    "cost": 2,
+    "targetType": "SingleEnemy",
+    "effects": [
+      {
+        "effectId": "deal_damage",
+        "value": 10
+      },
+      {
+        "effectId": "apply_buff",
+        "value": 2,
+        "parameters": {
+          "buffId_ref": "burning",
+          "duration": "3"
+        }
+      }
+    ]
+  },
+  {
+    "id": "healing_light",
+    "nameKey": "card.healing_light.name",
+    "type": "Skill",
+    "rarity": "Common",
+    "cost": 1,
+    "targetType": "Self",
+    "effects": [
+      {
+        "effectId": "heal",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "poison_strike",
+    "nameKey": "card.poison_strike.name",
+    "type": "Attack",
+    "rarity": "Common",
+    "cost": 1,
+    "targetType": "SingleEnemy",
+    "effects": [
+      {
+        "effectId": "deal_damage",
+        "value": 3
+      },
+      {
+        "effectId": "apply_buff",
+        "value": 3,
+        "parameters": {
+          "buffId_ref": "poison",
+          "duration": "99"
+        }
+      }
+    ]
+  },
+  {
+    "id": "draw_power",
+    "nameKey": "card.draw_power.name",
+    "type": "Skill",
+    "rarity": "Common",
+    "cost": 0,
+    "targetType": "None",
+    "effects": [
+      {
+        "effectId": "draw_cards",
+        "value": 2
+      },
+      {
+        "effectId": "gain_mana",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "shield_bash",
+    "nameKey": "card.shield_bash.name",
+    "type": "Attack",
+    "rarity": "Uncommon",
+    "cost": 1,
+    "targetType": "SingleEnemy",
+    "effects": [
+      {
+        "effectId": "deal_damage",
+        "value": 0,
+        "conditionExpression": "owner.block > 0",
+        "parameters": {
+          "dynamicValue": "owner.block"
+        }
+      },
+      {
+        "effectId": "gain_block",
+        "value": 5
+      }
+    ]
+  }
+]
