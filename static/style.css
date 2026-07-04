@@ -637,39 +637,48 @@ button.small { padding: 3px 8px; font-size: 0.75rem; }
 /* Map */
 #map-container { margin-bottom: 16px; }
 #map-container h3 { color: var(--accent2); margin-bottom: 12px; }
-#map-grid { display: flex; flex-direction: column; gap: 16px; }
-.map-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
+#map-grid {
+  position: relative;
+  margin: 0 auto;
+  overflow: auto;
 }
+.map-lines-layer { position: absolute; inset: 0; z-index: 1; }
+.map-line {
+  position: absolute;
+  height: 2px;
+  background: #1a3a2a;
+  opacity: 0.5;
+  transform-origin: left center;
+  pointer-events: none;
+  transition: background 0.2s, opacity 0.2s;
+}
+.map-line.active { background: var(--accent2); opacity: 0.85; }
 .map-node {
-  width: 64px;
-  height: 64px;
-  border-radius: 12px;
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
   border: 2px solid var(--border);
   background: var(--bg2);
   color: var(--fg);
-  font-size: 1.5rem;
-  cursor: pointer;
-  transition: all 0.2s;
+  font-size: 1.25rem;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: all 0.2s;
 }
 .map-node:hover { border-color: var(--accent2); }
-.map-node.available { border-color: var(--accent2); }
-.map-node.completed { opacity: 0.4; cursor: default; }
+.map-node.dead-end { opacity: 0.35; filter: grayscale(0.7); }
 .map-node.locked { opacity: 0.25; cursor: not-allowed; }
+.map-node.completed { opacity: 0.4; cursor: default; }
+.map-node.reachable { cursor: pointer; box-shadow: 0 0 0 2px var(--accent2); }
+.map-node.current { box-shadow: 0 0 0 3px var(--success); }
+.map-node.start { background: rgba(46, 204, 113, 0.25); border-color: var(--success); }
 .map-node.boss { border-color: var(--accent); }
 .map-node.shop { background: var(--bg3); }
 .map-node.rest { background: rgba(46,204,113,0.1); }
 .map-node.event { background: rgba(243,156,18,0.1); }
-.map-arrow {
-  color: var(--fg-dim);
-  font-size: 1.2rem;
-}
 
 /* Node panels */
 #node-panel {

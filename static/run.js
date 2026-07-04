@@ -13,15 +13,15 @@ const R = {
   relics: [],
   floor: 1,
   maxFloors: 3,
-  nodesPerFloor: 4,      // 3 regular + 1 boss
-  currentRow: 0,         // which column in the current floor we're on (0-3)
-  floorNodes: [],        // 2D: [row][col] = node
+  mapRows: 5,
+  mapCols: 5,
+  floorNodes: [],        // 2D: [row][col] = node | null
   currentNode: null,
   score: 0,
-  pathRow: 0,            // which row the player is on (0..2)
 };
 
 const NODE_TYPES = {
+  start: { icon: '🏁', label: '起点', cls: 'start' },
   battle: { icon: '⚔️', label: '战斗', cls: 'battle' },
   elite: { icon: '💀', label: '精英', cls: 'elite' },
   boss: { icon: '👑', label: 'Boss', cls: 'boss' },
@@ -107,9 +107,7 @@ function startRun() {
   R.gold = 100;
   R.relics = [];
   R.floor = 1;
-  R.currentRow = 0;
   R.score = 0;
-  R.pathRow = 1; // middle row
 
   document.getElementById('run-select-screen').classList.add('hidden');
   document.getElementById('run-screen').classList.remove('hidden');
@@ -120,117 +118,350 @@ function startRun() {
 }
 
 // ── Map generation ────────────────────────
+function createBaseNode(col, row, type = 'unset') {
+  return {
+    type,
+    col,
+    row,
+    completed: false,
+    reachable: false,
+    onPath: false,
+    parents: [],
+    children: [],
+    enemy: null,
+    event: null,
+  };
+}
+
+function randInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
 function generateFloor() {
-  const rows = 3;
-  const cols = R.nodesPerFloor; // 4: battle, X, X, boss
-  const nodes = [];
-  for (let r = 0; r < rows; r++) {
-    nodes[r] = [];
-    for (let c = 0; c < cols; c++) {
-      if (c === cols - 1) {
-        // Boss column — same boss for all rows
-        const bosses = R.db.enemies.filter(e => e.tier === 'boss');
-        const boss = bosses[Math.floor(Math.random() * bosses.length)] || R.db.enemies[R.db.enemies.length - 1];
-        nodes[r][c] = { type: 'boss', enemy: boss, col: c, row: r, completed: false };
-      } else {
-        nodes[r][c] = generateNode(c, r);
+  const rows = R.mapRows;
+  const cols = R.mapCols;
+  const nodes = Array.from({ length: rows }, () => Array(cols).fill(null));
+
+  // Start in middle of column 0
+  const startRow = Math.floor(rows / 2);
+  nodes[startRow][0] = createBaseNode(0, startRow, 'start');
+
+  // Boss at column cols-1, random row
+  const bossRow = randInt(0, rows - 1);
+  nodes[bossRow][cols - 1] = createBaseNode(cols - 1, bossRow, 'boss');
+
+  // Build a guaranteed main path from start to boss, then add branches/dead-ends
+  let r = startRow;
+  for (let c = 1; c < cols - 1; c++) {
+    if (r < bossRow) r++;
+    else if (r > bossRow) r--;
+    else if (Math.random() < 0.3) r = Math.max(0, Math.min(rows - 1, r + randInt(-1, 1)));
+    if (!nodes[r][c]) nodes[r][c] = createBaseNode(c, r, 'unset');
+  }
+
+  // Ensure the final step before boss connects the main path to boss
+  if (!nodes[bossRow][cols - 2]) {
+    nodes[bossRow][cols - 2] = createBaseNode(cols - 2, bossRow, 'unset');
+  }
+
+  // Also guarantee a chain of edges from start to the pre-boss node by
+  // filling any gaps in the main path with adjacent rows.
+  for (let c = 1; c < cols - 2; c++) {
+    let hasNodeInCol = false;
+    for (let rr = 0; rr < rows; rr++) if (nodes[rr][c]) { hasNodeInCol = true; break; }
+    if (!hasNodeInCol) {
+      const prev = nodes.find(row => row[c - 1])?.[c - 1];
+      const fillR = prev ? Math.max(0, Math.min(rows - 1, prev.row + randInt(-1, 1))) : startRow;
+      nodes[fillR][c] = createBaseNode(c, fillR, 'unset');
+    }
+  }
+
+  // Add 1-2 alternate branch paths that may rejoin or wander
+  const branchCount = randInt(1, 3);
+  for (let b = 0; b < branchCount; b++) {
+    let br = startRow;
+    for (let c = 1; c < cols - 1; c++) {
+      const delta = randInt(-1, 1);
+      br = Math.max(0, Math.min(rows - 1, br + delta));
+      if (!nodes[br][c]) nodes[br][c] = createBaseNode(c, br, 'unset');
+    }
+  }
+
+  // Scatter dead-end nodes
+  for (let c = 1; c < cols - 1; c++) {
+    for (let r = 0; r < rows; r++) {
+      if (!nodes[r][c] && Math.random() < 0.22) {
+        nodes[r][c] = createBaseNode(c, r, 'unset');
       }
     }
   }
+
+  buildEdges(nodes, rows, cols);
+  markPathReachability(nodes, startRow, bossRow);
+  assignNodeTypes(nodes, R.floor);
+  ensureRestAndShop(nodes);
+  ensureColumn1Battle(nodes);
+
   R.floorNodes = nodes;
-  R.currentRow = 0;
+  R.currentNode = nodes[startRow][0];
+  R.currentNode.reachable = true;
+  updateReachable(nodes, R.currentNode);
 }
 
-function generateNode(col, row) {
-  // Column 0: always battle
-  if (col === 0) {
-    const normals = R.db.enemies.filter(e => e.tier === 'normal');
-    const enemy = normals[Math.floor(Math.random() * normals.length)] || R.db.enemies[0];
-    return { type: 'battle', enemy, col, row, completed: false };
+function buildEdges(nodes, rows, cols) {
+  for (let c = 0; c < cols - 1; c++) {
+    for (let r = 0; r < rows; r++) {
+      const node = nodes[r][c];
+      if (!node) continue;
+      for (let dr = -1; dr <= 1; dr++) {
+        const r2 = r + dr;
+        if (r2 < 0 || r2 >= rows) continue;
+        const next = nodes[r2][c + 1];
+        if (!next) continue;
+        node.children.push(next);
+        next.parents.push(node);
+      }
+    }
   }
-  // Column 1-2: random node types (battle, elite, shop, rest, event)
-  const pool = [];
-  // 35% battle, 15% elite, 15% shop, 15% rest, 20% event
-  for (let i = 0; i < 35; i++) pool.push('battle');
-  for (let i = 0; i < 15; i++) pool.push('elite');
-  for (let i = 0; i < 15; i++) pool.push('shop');
-  for (let i = 0; i < 15; i++) pool.push('rest');
-  for (let i = 0; i < 20; i++) pool.push('event');
-  const type = pool[Math.floor(Math.random() * pool.length)];
-  if (type === 'battle' || type === 'elite') {
-    const tier = type === 'elite' ? 'elite' : 'normal';
-    const pool2 = R.db.enemies.filter(e => e.tier === tier);
-    const enemy = pool2[Math.floor(Math.random() * pool2.length)] || R.db.enemies[0];
-    return { type, enemy, col, row, completed: false };
+}
+
+function markPathReachability(nodes, startRow, bossRow) {
+  const start = nodes[startRow][0];
+  const boss = nodes[bossRow][R.mapCols - 1];
+  if (!start || !boss) return;
+
+  // First mark all nodes reachable from start
+  const visited = new Set();
+  const queue = [start];
+  visited.add(start);
+  while (queue.length) {
+    const n = queue.shift();
+    for (const child of n.children) {
+      if (!visited.has(child)) {
+        visited.add(child);
+        queue.push(child);
+      }
+    }
   }
-  if (type === 'shop') return { type: 'shop', col, row, completed: false };
-  if (type === 'rest') return { type: 'rest', col, row, completed: false };
-  if (type === 'event') {
-    const evt = R.db.events[Math.floor(Math.random() * R.db.events.length)];
-    return { type: 'event', event: evt, col, row, completed: false };
+
+  // Then prune: a node is truly on a path to boss only if it can reach boss
+  const canReachBoss = new Set();
+  const backQueue = [boss];
+  canReachBoss.add(boss);
+  while (backQueue.length) {
+    const n = backQueue.shift();
+    for (const parent of n.parents) {
+      if (!canReachBoss.has(parent)) {
+        canReachBoss.add(parent);
+        backQueue.push(parent);
+      }
+    }
   }
-  // fallback
-  const n = R.db.enemies.filter(e => e.tier === 'normal');
-  return { type: 'battle', enemy: n[Math.floor(Math.random() * n.length)], col, row, completed: false };
+
+  for (const n of visited) {
+    n.onPath = canReachBoss.has(n);
+  }
+  start.onPath = true;
+  boss.onPath = true;
+}
+
+function assignNodeTypes(nodes, floorNumber) {
+  const rows = R.mapRows;
+  const cols = R.mapCols;
+  const weights = [
+    { type: 'battle', w: 55 },
+    { type: 'event', w: 13 },
+    { type: 'elite', w: 12 + (floorNumber >= 2 ? 4 : 0) },
+    { type: 'rest', w: 10 },
+    { type: 'shop', w: 10 },
+  ];
+
+  for (let c = 1; c < cols - 1; c++) {
+    for (let r = 0; r < rows; r++) {
+      const node = nodes[r][c];
+      if (!node || node.type !== 'unset') continue;
+
+      if (c === 1) {
+        node.type = 'battle';
+        attachEnemy(node, 'normal');
+        continue;
+      }
+
+      let type = weightedType(weights);
+      let attempts = 0;
+      while (attempts < 15 && hasConstraintViolation(nodes, r, c, type)) {
+        type = weightedType(weights);
+        attempts++;
+      }
+      node.type = type;
+
+      if (type === 'battle' || type === 'elite') {
+        attachEnemy(node, type === 'elite' ? 'elite' : 'normal');
+      } else if (type === 'event') {
+        const evt = R.db.events[Math.floor(Math.random() * R.db.events.length)];
+        node.event = evt;
+      }
+    }
+  }
+}
+
+function weightedType(weights) {
+  const total = weights.reduce((s, x) => s + x.w, 0);
+  let roll = Math.random() * total;
+  for (const x of weights) {
+    if (roll < x.w) return x.type;
+    roll -= x.w;
+  }
+  return weights[weights.length - 1].type;
+}
+
+function hasConstraintViolation(nodes, r, c, type) {
+  if (!['rest', 'shop', 'elite'].includes(type)) return false;
+  const neighbors = [
+    nodes[r - 1]?.[c], nodes[r + 1]?.[c],
+    nodes[r]?.[c - 1], nodes[r]?.[c + 1],
+    nodes[r - 1]?.[c - 1], nodes[r + 1]?.[c - 1],
+    nodes[r - 1]?.[c + 1], nodes[r + 1]?.[c + 1],
+  ];
+  return neighbors.some(n => n && ['rest', 'shop', 'elite'].includes(n.type));
+}
+
+function ensureRestAndShop(nodes) {
+  const flat = nodes.flat().filter(Boolean);
+  const hasRest = flat.some(n => n.type === 'rest');
+  const hasShop = flat.some(n => n.type === 'shop');
+  const replacable = flat.filter(n => n.onPath && n.type !== 'boss' && n.type !== 'start' && n.col > 1 && n.col < R.mapCols - 1);
+  if (!hasRest && replacable.length) {
+    const pick = replacable[randInt(0, replacable.length - 1)];
+    pick.type = 'rest';
+  }
+  if (!hasShop && replacable.length) {
+    const candidates = replacable.filter(n => n.type !== 'rest');
+    const pick = candidates[randInt(0, candidates.length - 1)] || replacable[randInt(0, replacable.length - 1)];
+    if (pick) pick.type = 'shop';
+  }
+}
+
+function ensureColumn1Battle(nodes) {
+  for (let r = 0; r < R.mapRows; r++) {
+    const node = nodes[r][1];
+    if (node && node.type !== 'battle') {
+      node.type = 'battle';
+      attachEnemy(node, 'normal');
+    }
+  }
+}
+
+function attachEnemy(node, tier) {
+  const pool = R.db.enemies.filter(e => e.tier === tier);
+  const enemy = pool[Math.floor(Math.random() * pool.length)] || R.db.enemies[0];
+  node.enemy = enemy;
+}
+
+function updateReachable(nodes, current) {
+  for (let r = 0; r < R.mapRows; r++) {
+    for (let c = 0; c < R.mapCols; c++) {
+      const n = nodes[r][c];
+      if (!n) continue;
+      n.reachable = !n.completed && n.onPath && current.children.includes(n);
+    }
+  }
+  if (current) current.reachable = false;
 }
 
 // ── Map rendering ─────────────────────────
+const MAP_GAP_X = 96;
+const MAP_GAP_Y = 72;
+const MAP_NODE_SIZE = 48;
+
 function renderMap() {
   document.getElementById('map-title').textContent = `第 ${R.floor} 层`;
   const grid = document.getElementById('map-grid');
   grid.innerHTML = '';
 
-  // Draw rows with connections
-  for (let r = 0; r < 3; r++) {
-    const rowDiv = document.createElement('div');
-    rowDiv.className = 'map-row';
+  const width = (R.mapCols - 1) * MAP_GAP_X + MAP_NODE_SIZE;
+  const height = (R.mapRows - 1) * MAP_GAP_Y + MAP_NODE_SIZE;
+  grid.style.width = `${width}px`;
+  grid.style.height = `${height}px`;
 
-    for (let c = 0; c < R.nodesPerFloor; c++) {
+  // Lines first
+  const linesLayer = document.createElement('div');
+  linesLayer.className = 'map-lines-layer';
+  for (let c = 0; c < R.mapCols - 1; c++) {
+    for (let r = 0; r < R.mapRows; r++) {
       const node = R.floorNodes[r][c];
-      const nt = NODE_TYPES[node.type] || NODE_TYPES.battle;
-      const btn = document.createElement('button');
-      btn.className = `map-node ${nt.cls}`;
-      btn.textContent = nt.icon;
-
-      if (node.completed) {
-        btn.classList.add('completed');
-        btn.title = `${nt.label} — 已完成`;
-      } else if (c === R.currentRow && (r === R.pathRow || canReach(r, c))) {
-        btn.classList.add('available');
-        btn.title = `${nt.label} — 点击进入`;
-        btn.addEventListener('click', () => enterNode(r, c));
-      } else {
-        btn.classList.add('locked');
-        btn.title = `${nt.label} — 不可到达`;
-        btn.disabled = true;
-      }
-
-      rowDiv.appendChild(btn);
-
-      // Arrow between columns (except last)
-      if (c < R.nodesPerFloor - 1) {
-        const arrow = document.createElement('span');
-        arrow.className = 'map-arrow';
-        arrow.textContent = '→';
-        rowDiv.appendChild(arrow);
+      if (!node) continue;
+      for (const child of node.children) {
+        const highlight = node.onPath && child.onPath;
+        const line = createMapLine(node, child, highlight);
+        linesLayer.appendChild(line);
       }
     }
-    grid.appendChild(rowDiv);
+  }
+  grid.appendChild(linesLayer);
+
+  // Nodes
+  for (let c = 0; c < R.mapCols; c++) {
+    for (let r = 0; r < R.mapRows; r++) {
+      const node = R.floorNodes[r][c];
+      if (!node) continue;
+      const el = createMapNodeElement(node);
+      grid.appendChild(el);
+    }
   }
 }
 
-function canReach(r, c) {
-  // Player can only move to adjacent columns from their path row
-  if (c !== R.currentRow) return false;
-  // Can reach same row, or one row above/below
-  return Math.abs(r - R.pathRow) <= 1;
+function createMapNodeElement(node) {
+  const nt = NODE_TYPES[node.type] || NODE_TYPES.battle;
+  const btn = document.createElement('button');
+  btn.className = `map-node ${nt.cls}`;
+  if (!node.onPath) btn.classList.add('dead-end');
+  if (node === R.currentNode) btn.classList.add('current');
+  else if (node.completed) btn.classList.add('completed');
+  else if (node.reachable) btn.classList.add('reachable');
+  else btn.classList.add('locked');
+
+  btn.textContent = nt.icon;
+  btn.title = nt.label;
+  btn.style.left = `${node.col * MAP_GAP_X}px`;
+  btn.style.top = `${node.row * MAP_GAP_Y}px`;
+
+  if (node.reachable) {
+    btn.addEventListener('click', () => enterNode(node));
+  }
+  return btn;
+}
+
+function createMapLine(from, to, highlight) {
+  const x1 = from.col * MAP_GAP_X + MAP_NODE_SIZE / 2;
+  const y1 = from.row * MAP_GAP_Y + MAP_NODE_SIZE / 2;
+  const x2 = to.col * MAP_GAP_X + MAP_NODE_SIZE / 2;
+  const y2 = to.row * MAP_GAP_Y + MAP_NODE_SIZE / 2;
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const length = Math.hypot(dx, dy);
+  const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+
+  const div = document.createElement('div');
+  div.className = 'map-line' + (highlight ? ' active' : '');
+  div.style.left = `${x1}px`;
+  div.style.top = `${y1}px`;
+  div.style.width = `${length}px`;
+  div.style.transform = `rotate(${angle}deg)`;
+  return div;
+}
+
+function canReach(node) {
+  if (!node || node.completed || !R.currentNode) return false;
+  return R.currentNode.children.includes(node);
 }
 
 // ── Enter node ────────────────────────────
-function enterNode(r, c) {
-  R.pathRow = r;
-  const node = R.floorNodes[r][c];
+function enterNode(node) {
+  if (!canReach(node)) return;
   R.currentNode = node;
+  updateReachable(R.floorNodes, R.currentNode);
+  renderMap();
 
   switch (node.type) {
     case 'battle':
@@ -309,7 +540,6 @@ function startRunBattle(node) {
     if (result === 'victory') {
       R.gold += info.reward.gold || 0;
       node.completed = true;
-      R.currentRow++;
       R.score += 100;
     }
     // Clean up battle DOM
@@ -322,18 +552,22 @@ function startRunBattle(node) {
       return;
     }
 
-    // Check if floor complete
-    if (R.currentRow >= R.nodesPerFloor) {
+    updateReachable(R.floorNodes, R.currentNode);
+    renderMap();
+
+    // Check if boss defeated -> floor advance or victory
+    if (node.type === 'boss') {
       if (R.floor >= R.maxFloors) {
         showRunResult('victory');
         return;
       }
-      R.floor++;
-      generateFloor();
+      advanceFloor();
+      renderHUD();
+      renderMap();
+      return;
     }
 
     renderHUD();
-    renderMap();
 
     // Show reward for battle nodes
     if (node.type !== 'shop' && node.type !== 'rest' && node.type !== 'event') {
@@ -527,10 +761,9 @@ function showShop(node) {
 
   document.getElementById('btn-leave-shop').addEventListener('click', () => {
     node.completed = true;
-    R.currentRow++;
     panel.classList.add('hidden');
     panel.innerHTML = '';
-    if (R.currentRow >= R.nodesPerFloor) advanceFloor();
+    updateReachable(R.floorNodes, R.currentNode);
     renderMap();
   });
 }
@@ -561,10 +794,9 @@ function showRest(node) {
     const healAmt = Math.floor(R.maxHp * 0.3);
     R.currentHp = Math.min(R.maxHp, R.currentHp + healAmt);
     node.completed = true;
-    R.currentRow++;
     panel.classList.add('hidden'); panel.innerHTML = '';
+    updateReachable(R.floorNodes, R.currentNode);
     renderHUD();
-    if (R.currentRow >= R.nodesPerFloor) advanceFloor();
     renderMap();
   });
 
@@ -572,19 +804,17 @@ function showRest(node) {
     showDeckPicker(card => {
       upgradeCard(card);
       node.completed = true;
-      R.currentRow++;
       panel.classList.add('hidden'); panel.innerHTML = '';
+      updateReachable(R.floorNodes, R.currentNode);
       renderHUD();
-      if (R.currentRow >= R.nodesPerFloor) advanceFloor();
       renderMap();
     });
   });
 
   document.getElementById('btn-rest-leave').addEventListener('click', () => {
     node.completed = true;
-    R.currentRow++;
     panel.classList.add('hidden'); panel.innerHTML = '';
-    if (R.currentRow >= R.nodesPerFloor) advanceFloor();
+    updateReachable(R.floorNodes, R.currentNode);
     renderMap();
   });
 }
@@ -640,7 +870,12 @@ function showDeckPicker(callback) {
 // ── Event ─────────────────────────────────
 function showEvent(node) {
   const evt = node.event;
-  if (!evt) { node.completed = true; R.currentRow++; renderMap(); return; }
+  if (!evt) {
+    node.completed = true;
+    updateReachable(R.floorNodes, R.currentNode);
+    renderMap();
+    return;
+  }
   const panel = document.getElementById('node-panel');
   panel.classList.remove('hidden');
   panel.innerHTML = `
@@ -660,10 +895,9 @@ function showEvent(node) {
       const choice = evt.choices[parseInt(btn.dataset.idx)];
       applyEventChoice(choice);
       node.completed = true;
-      R.currentRow++;
       panel.classList.add('hidden'); panel.innerHTML = '';
+      updateReachable(R.floorNodes, R.currentNode);
       renderHUD();
-      if (R.currentRow >= R.nodesPerFloor) advanceFloor();
       renderMap();
     });
   });

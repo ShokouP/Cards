@@ -24,10 +24,16 @@ async function loadData() {
 function friendlyName(obj) {
   if (!obj) return 'Unknown';
   const nk = obj.nameKey || '';
+  // Plain non-dotted nameKey: use as-is
   if (nk && !nk.includes('.')) return nk;
+  // Dotted localization key like card.strike.name -> derive from id
   if (nk.includes('.')) {
+    const id = obj.id || '';
+    if (id) return id.charAt(0).toUpperCase() + id.slice(1);
     const parts = nk.split('.');
-    return parts[parts.length - 1].charAt(0).toUpperCase() + parts[parts.length - 1].slice(1);
+    // Prefer the second-to-last segment if the last segment is a generic suffix
+    const candidate = parts.length >= 2 ? parts[parts.length - 2] : parts[parts.length - 1];
+    return candidate.charAt(0).toUpperCase() + candidate.slice(1);
   }
   const id = obj.id || '';
   return id.charAt(0).toUpperCase() + id.slice(1);
@@ -84,7 +90,7 @@ class GameState {
     this.player = {
       side: 'player',
       characterId: opts.characterId,
-      name: ch ? (ch.nameKey || ch.id) : 'Player',
+      name: ch ? friendlyName(ch) : 'Player',
       maxHp: opts.maxHp || 80,
       hp: opts.currentHp ?? opts.maxHp ?? 80,
       block: 0,
